@@ -13,84 +13,20 @@ server.listen(PORT, () => {
   console.log(`🟢 WebSocket server running on ws://localhost:${PORT}`);
 });
 
-let deviceClient = null;
-const dashboards = new Set();
-
+// Simple echo server for testing - broadcasts received messages to all clients
 wss.on("connection", (ws) => {
   console.log("🔌 New client connected");
 
   ws.on("message", (msg) => {
-    let data;
-    try {
-      data = JSON.parse(msg.toString());
-    } catch {
-      return;
-    }
-
-    // Identify client
-    if (data.type === "client-type") {
-      ws.clientType = data.payload;
-
-      if (ws.clientType === "device") {
-        if (deviceClient) deviceClient.close();
-        deviceClient = ws;
-        console.log("📱 Device connected");
-
-        dashboards.forEach((d) =>
-          d.send(
-            JSON.stringify({
-              type: "connection-status",
-              payload: { deviceConnected: true },
-            }),
-          ),
-        );
+    // Echo the message back to all connected clients
+    wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(msg.toString());
       }
-
-      if (ws.clientType === "dashboard") {
-        dashboards.add(ws);
-        console.log("🖥️ Dashboard connected");
-
-        ws.send(
-          JSON.stringify({
-            type: "connection-status",
-            payload: { deviceConnected: !!deviceClient },
-          }),
-        );
-      }
-    }
-
-    // Forward device data to dashboards
-    if (data.type === "device-data" && ws === deviceClient) {
-      dashboards.forEach((d) =>
-        d.send(
-          JSON.stringify({
-            type: "drone-update",
-            payload: {
-              id: "PROXY-DRONE-01",
-              ...data.payload,
-              online: true,
-            },
-          }),
-        ),
-      );
-    }
+    });
   });
 
   ws.on("close", () => {
-    dashboards.delete(ws);
-
-    if (ws === deviceClient) {
-      deviceClient = null;
-      console.log("📴 Device disconnected");
-
-      dashboards.forEach((d) =>
-        d.send(
-          JSON.stringify({
-            type: "connection-status",
-            payload: { deviceConnected: false },
-          }),
-        ),
-      );
-    }
+    console.log("🔌 Client disconnected");
   });
 });

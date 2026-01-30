@@ -8,9 +8,9 @@ export interface Velocity {
   vy: number;
 }
 
-export type DroneRole = 'scout' | 'relay' | 'tracker' | 'interceptor';
-export type DroneStatus = 'active' | 'jammed' | 'destroyed' | 'offline';
-export type ThreatLevel = 'none' | 'low' | 'medium' | 'high' | 'critical';
+export type DroneRole = "scout" | "relay" | "tracker" | "interceptor";
+export type DroneStatus = "active" | "jammed" | "destroyed" | "offline";
+export type ThreatLevel = "none" | "low" | "medium" | "high" | "critical";
 
 export interface Drone {
   id: string;
@@ -28,8 +28,6 @@ export interface Drone {
   lastKnownPosition: Position;
   heading: number;
   altitude: number;
-  isLiveDevice?: boolean; // true for PROXY-DRONE-01
-  lastLiveUpdate?: number; // Timestamp of last live data update
 }
 
 export interface JammingZone {
@@ -44,7 +42,7 @@ export interface Target {
   id: string;
   position: Position;
   velocity: Velocity;
-  type: 'hostile' | 'unknown' | 'friendly';
+  type: "hostile" | "unknown" | "friendly";
   tracked: boolean;
   trackedBy: string[];
 }
@@ -65,7 +63,7 @@ export interface SimulationState {
   jammingActive: boolean;
   simulationRunning: boolean;
   timeElapsed: number;
-  missionStatus: 'planning' | 'active' | 'complete' | 'failed';
+  missionStatus: "planning" | "active" | "complete" | "failed";
 }
 
 export interface SimulationMetrics {
